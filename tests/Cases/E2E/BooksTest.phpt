@@ -6,7 +6,7 @@ use Contributte\Nextras\Orm\QueryObject\Queryable;
 use Contributte\Nextras\Orm\QueryObject\QueryObjectContextAwareManager;
 use Contributte\Nextras\Orm\QueryObject\QueryObjectManager;
 use Nette\DI\Container;
-use Nextras\Dbal\Drivers\Exception\ConnectionException;
+use Nextras\Dbal\Drivers\Exception\DriverException;
 use Nextras\Dbal\IConnection;
 use Nextras\Dbal\Result\Result;
 use Nextras\Orm\Collection\ICollection;
@@ -33,7 +33,7 @@ $connection = $container->getByType(IConnection::class);
 
 try {
 	$connection->connect();
-} catch (ConnectionException $e) {
+} catch (DriverException $e) {
 	Environment::skip('MySQL connection not available: ' . $e->getMessage());
 }
 
