@@ -7,6 +7,7 @@ use Contributte\Nextras\Orm\QueryObject\QueryObjectContextAwareManager;
 use Contributte\Nextras\Orm\QueryObject\QueryObjectManager;
 use Nette\DI\Container;
 use Nextras\Dbal\Drivers\Exception\ConnectionException;
+use Nextras\Dbal\Drivers\Exception\DriverException;
 use Nextras\Dbal\IConnection;
 use Nextras\Dbal\Result\Result;
 use Nextras\Orm\Collection\ICollection;
@@ -31,10 +32,21 @@ $container = require_once __DIR__ . '/../../bootstrap.container.php';
 /** @var IConnection $connection */
 $connection = $container->getByType(IConnection::class);
 
-try {
-	$connection->connect();
-} catch (ConnectionException $e) {
-	Environment::skip('MySQL connection not available: ' . $e->getMessage());
+$attempt = 0;
+while (true) {
+	try {
+		$connection->connect();
+		break;
+	} catch (ConnectionException $e) {
+		Environment::skip('MySQL connection not available: ' . $e->getMessage());
+	} catch (DriverException $e) {
+		$attempt++;
+		if ($attempt >= 10) {
+			throw $e;
+		}
+
+		usleep(200000);
+	}
 }
 
 final class BooksTest extends TestCase
