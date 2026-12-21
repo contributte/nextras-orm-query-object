@@ -31,10 +31,19 @@ $container = require_once __DIR__ . '/../../bootstrap.container.php';
 /** @var IConnection $connection */
 $connection = $container->getByType(IConnection::class);
 
-try {
-	$connection->connect();
-} catch (DriverException $e) {
-	Environment::skip('MySQL connection not available: ' . $e->getMessage());
+$attempt = 0;
+while (true) {
+	try {
+		$connection->connect();
+		break;
+	} catch (DriverException $e) {
+		$attempt++;
+		if ($attempt >= 10) {
+			throw $e;
+		}
+
+		usleep(200000);
+	}
 }
 
 final class BooksTest extends TestCase
